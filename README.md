@@ -1,3 +1,7 @@
+[![Token Radar](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01)
+[![Rank](https://make.fun/badge/token-radar-01/DrOooctopus/token-radar-01/rank.svg)](https://make.fun/bounty/token-radar-01)
+[![Reward](https://make.fun/badge/token-radar-01/DrOooctopus/token-radar-01/reward.svg)](https://make.fun/bounty/token-radar-01)
+
 # Token Radar
 
 A token launch radar: 200 pre-token protocols ranked by implied launch value,

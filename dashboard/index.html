@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar: pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="dot" aria-hidden="true"></span><div><h1>Token Radar</h1><p>Pre-token protocols, ranked by implied launch value</p></div></div>
+    <div class="meta" id="meta"></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="stats" id="stats" aria-label="Board summary"></section>
+  <nav class="tabs" aria-label="Views">
+    <button class="tab active" data-tab="board" type="button">Board</button>
+    <button class="tab" data-tab="live" type="button">Live tokens</button>
+    <button class="tab" data-tab="how" type="button">How it works</button>
+  </nav>
+
+  <section id="tab-board" class="panel">
+    <div class="sandbox" id="sandbox">
+      <div class="sandbox-head"><h2>Model sandbox</h2><p>Move a slider and the board re-ranks live. Defaults are the radar-2 model.</p><button id="sandbox-reset" type="button">Reset</button></div>
+      <div class="sliders">
+        <label>Growth weight <output id="out-growth">0.40</output><input id="in-growth" type="range" min="0" max="1" step="0.05" value="0.4"></label>
+        <label>Farmer share <output id="out-share">2 ppm</output><input id="in-share" type="range" min="0.5" max="10" step="0.5" value="2"></label>
+        <label>Idle APY <output id="out-apy">5%</output><input id="in-apy" type="range" min="0" max="10" step="1" value="5"></label>
+      </div>
+    </div>
+    <div class="filters">
+      <input id="f-search" type="search" placeholder="Search name or slug" aria-label="Search name or slug">
+      <select id="f-category" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="f-chain" aria-label="Filter by chain"><option value="">All chains</option></select>
+      <select id="f-verdict" aria-label="Filter by farm verdict"><option value="">Any verdict</option><option>STRONG</option><option>WORTH IT</option><option>MARGINAL</option><option>SKIP</option></select>
+      <label class="check"><input id="f-watch" type="checkbox"> Watchlist only</label>
+      <select id="f-sort" aria-label="Sort board"><option value="implied">Sort: implied value</option><option value="tvl">Sort: TVL</option><option value="change">Sort: 7-day change</option><option value="age">Sort: age</option><option value="netph">Sort: net per hour</option></select>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="tablewrap"><table id="board">
+      <thead><tr><th>#</th><th>Protocol</th><th>Category</th><th>Chain</th><th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th><th class="num">Implied</th><th>Farm verdict</th></tr></thead>
+      <tbody id="board-body"></tbody>
+    </table></div>
+    <p class="hint">Click any row for the model breakdown and the costed farm plan. Live-token protocols are kept apart on the Live tokens tab: the board ranks pre-token protocols only.</p>
+  </section>
+
+  <section id="tab-live" class="panel hidden">
+    <p class="lede">These protocols already trade, so the board shows the market's own value for them instead of a model estimate. They are the peers the radar-2 multiples are calibrated from.</p>
+    <div class="tablewrap"><table id="live-table">
+      <thead><tr><th>Protocol</th><th>Category</th><th>Chains</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th><th class="num">7d</th></tr></thead>
+      <tbody id="live-body"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-how" class="panel hidden">
+    <h2>How radar-2 scores a protocol</h2>
+    <p>Implied value = TVL x peer multiple x size factor x growth x no-token time x chain breadth. Every input comes from the sealed snapshot; no protocol is special-cased by name.</p>
+    <dl class="how">
+      <dt>Peer multiple</dt><dd>Each category's median market-cap-to-TVL ratio among the snapshot's live-token protocols, shrunk toward the global median (weight n / (n + 6)), clamped to 0.05–1.50. Each live peer's ratio is first winsorized to the global 10th–75th percentile band, so one small-cap outlier cannot set a category's price. A category with no live peers uses the global median.</dd>
+      <dt>Size factor</dt><dd>1 / (1 + 0.12 x ln(1 + TVL / $10m)). Big TVL earns a lower multiple: a protocol already holding billions is closer to priced.</dd>
+      <dt>Growth</dt><dd>7-day TVL change clamped to -50%…+100%, weighted 0.4. One wild week cannot dominate the rank.</dd>
+      <dt>No-token time</dt><dd>0.70 + 0.30 x min(age, 1460 days) / 1460. Age is time listed with no token. Unknown age scores 0.85.</dd>
+      <dt>Chain breadth</dt><dd>+2% per extra chain, up to +8%.</dd>
+    </dl>
+    <h2>Farm verdicts</h2>
+    <p>Each row's farm plan states its own capital, gas, hold time and expected value. Assumptions, changeable in the sandbox: an active early farmer captures 2 parts per million of implied value; idle capital earns 5% a year elsewhere; gas is priced per transaction on the protocol's first chain. Net per hour = (expected allocation - gas - opportunity cost) / hours. Bands: STRONG $25+/h, WORTH IT $5+/h, MARGINAL $0+/h, SKIP below $0.</p>
+    <p class="fine">Data: DefiLlama protocol snapshot, as of the date shown above. This is a model of launch value, not investment advice; a high implied value does not mean a token will launch, and a farm plan's expected value is an estimate under the stated assumptions.</p>
+  </section>
+</main>
+<aside class="drawer hidden" id="drawer" aria-label="Protocol detail">
+  <button class="drawer-close" id="drawer-close" type="button" aria-label="Close detail">x</button>
+  <div id="drawer-body"></div>
+</aside>
+<footer class="wrap fine">Token Radar, model radar-2. Snapshot source: DefiLlama. Static page, no network.</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
